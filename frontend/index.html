@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MVP acadêmico de apoio à triagem de risco materno com modelo de classificação. Não substitui avaliação médica.">
+  <meta name="theme-color" content="#0f766e">
+  <title>Triagem de Risco Materno — MVP Acadêmico</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M7 18h4l2.5-7 4.5 13 2.5-6H25' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Para outra base de API, defina window.MVP_API_BASE antes de app.js ou use ?api=http://host:porta -->
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <noscript>
+    <div class="page-shell noscript-wrap">
+      <p class="alert alert--error">Este formulário precisa de JavaScript ativado para calcular o risco.</p>
+    </div>
+  </noscript>
+
+  <header class="site-header">
+    <div class="page-shell">
+      <p class="eyebrow">MVP acadêmico</p>
+      <h1>Triagem de risco materno</h1>
+      <p class="header-lead">Estimativa de apoio à triagem a partir de seis variáveis clínicas. O resultado não é diagnóstico e não substitui avaliação médica.</p>
+      <ul class="header-tags" aria-label="Características da ferramenta">
+        <li>6 variáveis clínicas</li>
+        <li>Modelo local</li>
+        <li>Sem telemetria</li>
+      </ul>
+    </div>
+  </header>
+
+  <main id="conteudo" class="page-shell layout">
+    <section class="card form-card" aria-labelledby="form-title">
+      <div class="card-header">
+        <h2 id="form-title">Dados clínicos</h2>
+        <p class="card-subtitle">Informe os valores medidos. Todos os campos são obrigatórios.</p>
+      </div>
+
+      <form id="risk-form" novalidate>
+        <div id="error-summary" class="error-summary" role="alert" aria-labelledby="error-summary-title" tabindex="-1" hidden>
+          <h3 id="error-summary-title" class="error-summary-title">Corrija os campos destacados</h3>
+          <ul id="error-summary-list" class="error-summary-list"></ul>
+        </div>
+
+        <div id="request-error" class="alert alert--error" role="alert" tabindex="-1" hidden>
+          <p class="alert-title" id="request-error-title">Não foi possível concluir o cálculo</p>
+          <p class="alert-text" id="request-error-text"></p>
+        </div>
+
+        <fieldset class="clinical-fieldset">
+          <legend class="visually-hidden">Variáveis clínicas</legend>
+
+          <div class="form-grid">
+            <div class="field">
+              <div class="label-row">
+                <label for="age">Idade</label>
+                <span class="unit">anos</span>
+              </div>
+              <input type="number" id="age" name="age" min="10" max="70" step="1" inputmode="decimal" required autocomplete="off" aria-describedby="age-help age-error">
+              <p id="age-help" class="help">Idade da gestante</p>
+              <p id="age-error" class="field-error" hidden>
+                <span class="error-icon" aria-hidden="true">!</span>
+                <span class="field-error-text"></span>
+              </p>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="systolic_bp">Pressão sistólica</label>
+                <span class="unit">mmHg</span>
+              </div>
+              <input type="number" id="systolic_bp" name="systolic_bp" min="60" max="200" step="1" inputmode="decimal" required autocomplete="off" aria-describedby="systolic_bp-help systolic_bp-error">
+              <p id="systolic_bp-help" class="help">Pressão arterial sistólica</p>
+              <p id="systolic_bp-error" class="field-error" hidden>
+                <span class="error-icon" aria-hidden="true">!</span>
+                <span class="field-error-text"></span>
+              </p>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="diastolic_bp">Pressão diastólica</label>
+                <span class="unit">mmHg</span>
+              </div>
+              <input type="number" id="diastolic_bp" name="diastolic_bp" min="40" max="140" step="1" inputmode="decimal" required autocomplete="off" aria-describedby="diastolic_bp-help diastolic_bp-error">
+              <p id="diastolic_bp-help" class="help">Pressão arterial diastólica</p>
+              <p id="diastolic_bp-error" class="field-error" hidden>
+                <span class="error-icon" aria-hidden="true">!</span>
+                <span class="field-error-text"></span>
+              </p>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="blood_sugar">Glicemia</label>
+                <span class="unit">mmol/L</span>
+              </div>
+              <input type="number" id="blood_sugar" name="blood_sugar" min="1" max="30" step="0.1" inputmode="decimal" required autocomplete="off" aria-describedby="blood_sugar-help blood_sugar-error">
+              <p id="blood_sugar-help" class="help">Nível de glicose no sangue</p>
+              <p id="blood_sugar-error" class="field-error" hidden>
+                <span class="error-icon" aria-hidden="true">!</span>
+                <span class="field-error-text"></span>
+              </p>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="body_temp">Temperatura corporal</label>
+                <span class="unit">°F</span>
+              </div>
+              <input type="number" id="body_temp" name="body_temp" min="90" max="110" step="0.1" inputmode="decimal" required autocomplete="off" aria-describedby="body_temp-help body_temp-error">
+              <p id="body_temp-help" class="help">Temperatura em Fahrenheit</p>
+              <p id="body_temp-error" class="field-error" hidden>
+                <span class="error-icon" aria-hidden="true">!</span>
+                <span class="field-error-text"></span>
+              </p>
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="heart_rate">Frequência cardíaca</label>
+                <span class="unit">bpm</span>
+              </div>
+              <input type="number" id="heart_rate" name="heart_rate" min="30" max="180" step="1" inputmode="decimal" required autocomplete="off" aria-describedby="heart_rate-help heart_rate-error">
+              <p id="heart_rate-help" class="help">Frequência cardíaca de repouso</p>
+              <p id="heart_rate-error" class="field-error" hidden>
+                <span class="error-icon" aria-hidden="true">!</span>
+                <span class="field-error-text"></span>
+              </p>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" id="submit-button" class="button button--primary">
+            <span id="submit-spinner" class="spinner" aria-hidden="true" hidden></span>
+            <span id="submit-label">Calcular risco</span>
+          </button>
+          <button type="button" id="reset-button" class="button button--ghost">Limpar</button>
+        </div>
+      </form>
+
+      <p class="privacy-note">Os dados são enviados apenas à API configurada e não são armazenados neste navegador.</p>
+    </section>
+
+    <aside class="sidebar" aria-label="Resultado e informações do modelo">
+      <section class="card result-card" aria-labelledby="result-title">
+        <div class="card-header">
+          <h2 id="result-title" tabindex="-1">Resultado da triagem</h2>
+          <p class="card-subtitle">Estimativa do modelo para os dados informados.</p>
+        </div>
+
+        <p id="result-stale" class="result-stale" role="status" hidden>Dados alterados desde o último cálculo. Calcule novamente para atualizar o resultado.</p>
+
+        <div id="result-region" class="result-region" role="status" aria-live="polite" aria-atomic="true">
+          <div class="result-empty">
+            <span class="result-empty-icon" aria-hidden="true">◎</span>
+            <p class="result-empty-title">Aguardando dados</p>
+            <p class="result-empty-text">Preencha os seis campos e selecione “Calcular risco”.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card model-card" aria-labelledby="model-title">
+        <div class="card-header">
+          <h2 id="model-title">Sobre o modelo</h2>
+          <p class="card-subtitle">Informações retornadas pela API local.</p>
+        </div>
+
+        <p id="model-status" class="status status--loading" role="status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="model-status-text">Consultando modelo…</span>
+        </p>
+
+        <p id="model-meta" class="model-meta"></p>
+        <dl id="model-metrics" class="metrics" aria-label="Métricas do modelo" hidden></dl>
+        <p id="model-note" class="model-note"></p>
+        <button type="button" id="model-retry" class="button button--ghost button--small" hidden>Tentar novamente</button>
+        <p class="api-base">API: <code id="api-base-value">http://localhost:5000</code></p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-shell footer-inner">
+      <p>MVP acadêmico de apoio à triagem de risco materno. Não substitui avaliação médica.</p>
+      <p>Sem telemetria ou analytics.</p>
+    </div>
+  </footer>
+</body>
+</html>

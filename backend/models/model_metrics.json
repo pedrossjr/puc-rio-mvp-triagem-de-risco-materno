@@ -1,0 +1,61 @@
+{
+  "model": {
+    "name": "decision_tree",
+    "version": "1.0.0",
+    "trained_at": "2026-11-16T23:56:47.942670+00:00",
+    "sklearn_version": "1.9.1",
+    "python_version": "3.12.10"
+  },
+  "target": {
+    "name": "high_risk",
+    "positive_class": 1,
+    "description": "1 = high risk; 0 = low risk ou mid risk"
+  },
+  "features": [
+    "Age",
+    "SystolicBP",
+    "DiastolicBP",
+    "BS",
+    "BodyTemp",
+    "HeartRate"
+  ],
+  "api_feature_mapping": {
+    "age": "Age",
+    "systolic_bp": "SystolicBP",
+    "diastolic_bp": "DiastolicBP",
+    "blood_sugar": "BS",
+    "body_temp": "BodyTemp",
+    "heart_rate": "HeartRate"
+  },
+  "classes": [
+    0,
+    1
+  ],
+  "metrics": {
+    "accuracy": 0.8571,
+    "balanced_accuracy": 0.89,
+    "f1": 0.7719,
+    "recall_high_risk": 0.9565,
+    "roc_auc": 0.952
+  },
+  "thresholds": {
+    "accuracy": 0.8,
+    "balanced_accuracy": 0.8,
+    "f1": 0.7,
+    "recall_high_risk": 0.8,
+    "roc_auc": 0.85
+  },
+  "best_params": {
+    "clf__criterion": "gini",
+    "clf__max_depth": 3,
+    "clf__min_samples_leaf": 10
+  },
+  "cv_balanced_accuracy": 0.8398,
+  "dataset": {
+    "name": "Maternal Health Risk",
+    "uci_id": 863,
+    "url": "https://archive.ics.uci.edu/static/public/863/maternal+health+risk.zip",
+    "rows": 452,
+    "license": "CC BY 4.0"
+  }
+}
